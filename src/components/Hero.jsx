@@ -1,6 +1,6 @@
-import { GhostWord, SplitWords } from "./Reveal.jsx";
+import { GhostWord } from "./Reveal.jsx";
 import { ghosts, hero, team, ui } from "../content.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Rich, joinNames } from "../lib/text.jsx";
 import { useReducedMotion } from "../lib/hooks.js";
 import { ASSEMBLED, DroneDefs, Part } from "./DroneArt.jsx";
@@ -59,9 +59,34 @@ const LABELS = [
   { key: "props", x: 290, y: 562 },
 ];
 
-const ASSEMBLY_MS = 3400;
-const START_DELAY_MS = 700;
-const SPOOL_MS = 750;
+/* Loop timeline (ms): wait, assemble, spool up, fly, land, disassemble, rest. */
+const SEGMENTS = [
+  ["wait", 700],
+  ["assemble", 3400],
+  ["spool", 750],
+  ["fly", 4500],
+  ["land", 900],
+  ["disassemble", 3000],
+  ["rest", 600],
+];
+const CYCLE_MS = SEGMENTS.reduce((n, [, d]) => n + d, 0);
+
+function frameAt(time) {
+  let t = time % CYCLE_MS;
+  for (const [name, d] of SEGMENTS) {
+    if (t < d) {
+      const k = t / d;
+      if (name === "assemble") return { p: k, rotor: "off" };
+      if (name === "spool") return { p: 1, rotor: "spooling" };
+      if (name === "fly") return { p: 1, rotor: "flying" };
+      if (name === "land") return { p: 1, rotor: "off" };
+      if (name === "disassemble") return { p: 1 - k, rotor: "off" };
+      return { p: 0, rotor: "off" };
+    }
+    t -= d;
+  }
+  return { p: 0, rotor: "off" };
+}
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -81,55 +106,64 @@ export default function Hero() {
   const reduced = useReducedMotion();
   const [p, setP] = useState(reduced ? 1 : 0);
   const [rotor, setRotor] = useState("off"); // off | spooling | flying
-  const timers = useRef({ raf: 0, timeouts: [] });
-
-  const stopAll = useCallback(() => {
-    cancelAnimationFrame(timers.current.raf);
-    timers.current.timeouts.forEach(clearTimeout);
-    timers.current.timeouts = [];
-  }, []);
-
-  const later = useCallback((fn, ms) => {
-    timers.current.timeouts.push(setTimeout(fn, ms));
-  }, []);
-
-  const takeOff = useCallback(() => {
-    if (reduced) return;
-    setRotor("spooling");
-    later(() => setRotor("flying"), SPOOL_MS);
-  }, [reduced, later]);
-
-  const play = useCallback(() => {
-    stopAll();
-    setRotor("off");
-    if (reduced) {
-      setP(1);
-      return;
-    }
-    setP(0);
-    later(() => {
-      const start = performance.now();
-      const tick = (now) => {
-        const t = clamp01((now - start) / ASSEMBLY_MS);
-        setP(t);
-        if (t < 1) timers.current.raf = requestAnimationFrame(tick);
-        else takeOff();
-      };
-      timers.current.raf = requestAnimationFrame(tick);
-    }, START_DELAY_MS);
-  }, [reduced, stopAll, later, takeOff]);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(
+    typeof document === "undefined" || !document.hidden,
+  );
+  const [manual, setManual] = useState(false);
+  const sectionRef = useRef(null);
+  const clock = useRef(0);
 
   useEffect(() => {
-    play();
-    return stopAll;
-  }, [play, stopAll]);
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.05,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const running = !reduced && !manual && inView && tabVisible;
+
+  useEffect(() => {
+    if (reduced) {
+      setP(1);
+      setRotor("off");
+      return undefined;
+    }
+    if (!running) return undefined;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now) => {
+      clock.current += Math.min(now - last, 100);
+      last = now;
+      const f = frameAt(clock.current);
+      setP(f.p);
+      setRotor(f.rotor);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [running, reduced]);
+
+  const play = () => {
+    clock.current = 0;
+    setManual(false);
+    if (reduced) setP(1);
+  };
 
   const onScrub = (e) => {
-    stopAll();
     const v = Number(e.target.value) / 100;
+    setManual(true);
     setP(v);
-    if (v >= 1) takeOff();
-    else setRotor("off");
+    setRotor(v >= 1 && !reduced ? "flying" : "off");
   };
 
   const airborne = rotor === "flying";
@@ -138,11 +172,11 @@ export default function Hero() {
   const names = joinNames(team.members.map((m) => m.name));
 
   return (
-    <section id="top" className="hero wave surface-paper" data-surface="paper" data-wave>
+    <section id="top" ref={sectionRef} aria-labelledby="hero-heading" className="hero wave surface-paper" data-surface="paper" data-wave>
       <GhostWord text={ghosts.top} />
       <div className="wrap hero__grid">
+        <h2 id="hero-heading" className="sr-only">{ui.hero.label}</h2>
         <div className="hero__text">
-          <SplitWords as="h1" className="hero__title" text={hero.title} gate delay={150} />
           <p className="hero__intro"><Rich text={hero.intro} /></p>
           <p className="hero__by">
             {ui.hero.by} <Rich text={names} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { site, ui } from "../content.js";
 import { routeHash } from "../lib/route.js";
+import { scrollToTop } from "../lib/motion.js";
 import { Rich } from "../lib/text.jsx";
 import { Icon } from "./Icons.jsx";
 import Glossary from "./Glossary.jsx";
@@ -95,6 +96,19 @@ export default function Nav({ route }) {
     setOpen(false);
   }, [route]);
 
+  /* Home: the bar stays out of sight while the full-screen cover is on screen. */
+  const [onCover, setOnCover] = useState(route === "/");
+  useEffect(() => {
+    const cover = route === "/" ? document.getElementById("intro") : null;
+    if (!cover || !("IntersectionObserver" in window)) {
+      setOnCover(false);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => setOnCover(entry.isIntersecting), { threshold: 0 });
+    io.observe(cover);
+    return () => io.disconnect();
+  }, [route]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -107,6 +121,14 @@ export default function Nav({ route }) {
   }, [open]);
 
   const close = () => setOpen(false);
+  /* Home while already on Home: the hash does not change, so go to the cover by hand. */
+  const goHome = (e) => {
+    setOpen(false);
+    if (route !== "/") return;
+    e.preventDefault();
+    if (window.location.hash !== "#/") window.history.pushState(null, "", "#/");
+    scrollToTop();
+  };
   const openGloss = () => {
     glossOpener.current = document.activeElement;
     setGloss(true);
@@ -125,7 +147,7 @@ export default function Nav({ route }) {
     </button>
   );
   const pages = ui.nav.pageLinks.map((p) => (
-    <a key={p.path} href={`#${p.path}`} className="nav__link" aria-current={route === p.path ? "page" : undefined} onClick={close}>
+    <a key={p.path} href={`#${p.path}`} className="nav__link" aria-current={route === p.path ? "page" : undefined} onClick={p.path === "/" ? goHome : close}>
       {p.label}
     </a>
   ));
@@ -141,9 +163,9 @@ export default function Nav({ route }) {
   ) : null;
 
   return (
-    <header ref={ref} className={`nav surface-${surface}`}>
+    <header ref={ref} className={`nav surface-${surface}${route === "/" ? " nav--cover" : ""}${route === "/" && onCover && !open ? " nav--away" : ""}`}>
       <div className="wrap nav__bar">
-        <a href="#/" className="nav__brand" onClick={close}>
+        <a href="#/" className="nav__brand" onClick={goHome}>
           <BrandMark />
           <span className="nav__team">
             <Rich text={site.teamName} />

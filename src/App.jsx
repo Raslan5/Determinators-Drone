@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { phasesPreview, site, ui } from "./content.js";
 import { fill, hasPlaceholder, plain } from "./lib/text.jsx";
 import { adaptiveRem, autoReveal, destroyLenis, handleAnchors, motionOK, scrollToId, scrollToTop, startLenis } from "./lib/motion.js";
@@ -21,6 +21,7 @@ import Team from "./components/Team.jsx";
 import Difficulties from "./components/Difficulties.jsx";
 import Journey from "./components/Journey.jsx";
 import Phase2 from "./components/Phase2.jsx";
+import Subjects from "./components/Subjects.jsx";
 import Footer from "./components/Footer.jsx";
 
 /* Blocks that spring in as they scroll into view (headlines rise word by word on their own). */
@@ -39,6 +40,7 @@ const REVEAL = [
 
 export default function App() {
   const route = useRoute();
+  const firstRoute = useRef(route);
   const [ready, setReady] = useState(() => !motionOK());
   const onReady = useCallback(() => setReady(true), []);
 
@@ -89,7 +91,7 @@ export default function App() {
         <ReadyContext.Provider value={ready}>
           <Backdrop />
           {route === "/" || route === "/phase-1" ? <FlyingDrones inverted={route === "/phase-1"} /> : null}
-          <Loader onReady={onReady} />
+          <Loader onReady={onReady} show={firstRoute.current === "/"} />
           <a className="skip" href="#main">
             {ui.skip}
           </a>
@@ -119,6 +121,12 @@ export default function App() {
               <>
                 <span id="top" />
                 <Phase2 />
+              </>
+            ) : null}
+            {route === "/subjects" ? (
+              <>
+                <span id="top" />
+                <Subjects />
               </>
             ) : null}
           </main>

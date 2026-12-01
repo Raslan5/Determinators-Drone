@@ -9,7 +9,6 @@ export const site = {
   openVideo: "Play video: {caption}",
   videoGap: "[Video description]",
   teamName: "Determinators",
-  contactEmail: "[team-email@example.com]",
   course: {
     name: "Master's degree in Applications and Technologies for Unmanned Aircraft Systems (Drones)",
     school: "Castelldefels School of Telecommunications and Aerospace Engineering (EETAC)",
@@ -89,10 +88,10 @@ export const team = {
   members: [
     {
       name: "Tao Qian",
-      role: "[Role in the team]",
-      background: "[Education]",
+      role: "Contributed to the development and testing of the UAV platform, including drone assembly, flight testing, flight planning, and autopilot communication. Also gained hands-on experience with Raspberry Pi configuration, camera integration, image processing using OpenCV, and onboard software integration. Participated in testing different system components and understanding how they work together as a complete UAV system.",
+      background: "BSc in Theoretical and Applied Mechanics, Fudan University, China. MSc in Applications and Technologies for Unmanned Aircraft Systems (Drones), Universitat Politècnica de Catalunya (UPC), Spain.",
       from: "[City, country]",
-      links: { linkedin: "", email: "", github: "" },
+      links: { linkedin: "https://www.linkedin.com/in/qian-tao-bb202b453/", email: "", github: "" },
       reflections: [
         "[Answer from this team member]",
         "[Answer from this team member]",
@@ -183,10 +182,10 @@ export const kitParts = {
   "compass-gps": [{ file: "antena.png", alt: "GPS antenna" }],
   "radio-telemetry-kit": [{ file: "radio.png", alt: "Telemetry radio module" }],
   "black-box": [
-    { file: "motor_nj.png", alt: "Motor" },
-    { file: "motor_nj2.png", alt: "Motor, second view" },
-    { file: "motor_negro.png", alt: "Black motor" },
-    { file: "motor_negro2.png", alt: "Black motor, second view" },
+    { file: "motor_plata_naranja.png", alt: "Orange motor, silver cap" },
+    { file: "motor_noplata_naranja.png", alt: "Orange motor" },
+    { file: "motor_plata_negro.png", alt: "Black motor, silver cap" },
+    { file: "motor_noplata_negro.png", alt: "Black motor" },
   ],
 };
 
@@ -242,12 +241,15 @@ export const ui = {
   partsView: {
     partsLabel: "Photos of the pieces in this box",
     photosLabel: "Real photos of the drone components",
-    photoAlt: "Real photo of the drone components",
     photoHint: "[Real photo of the components: put photos in src/photos/phase-1/ph1_step02/]",
   },
   intro: {
-    photoAlt: "[Photo of the drone]",
-    photoMissing: "[Drone photo pending: src/photos/home/home_title/]",
+    coverAlt: "Our drone on a grass field.",
+    coverMissing: "[Cover photo pending: src/photos/home/home_cover/]",
+  },
+  spin: {
+    cw: { label: "CW", aria: "spins clockwise (CW)" },
+    ccw: { label: "CCW", aria: "spins counter-clockwise (CCW)" },
   },
   skip: "Skip to content",
   docTitle: "Drone Transversal Project, UPC",
@@ -263,6 +265,7 @@ export const ui = {
       { path: "/", label: "Home" },
       { path: "/phase-1", label: "Phase 1" },
       { path: "/phase-2", label: "Phase 2" },
+      { path: "/subjects", label: "Subjects" },
     ],
     // Secondary menu: the sections of the page you are on.
     links: {
@@ -275,6 +278,7 @@ export const ui = {
         difficulties: "Difficulties",
       },
       "/phase-2": {},
+      "/subjects": {},
     },
   },
   project: {
@@ -309,6 +313,7 @@ export const ui = {
     by: "By",
     artLabel:
       "Drawing of the drone kit: the parts laid out on a table assemble themselves into a quadcopter, which then takes off.",
+    label: "How our drone comes together",
     scrub: "Assembly",
     replay: "Replay",
   },
@@ -329,6 +334,7 @@ export const ui = {
     fallback: "The drag-and-drop game needs a wider screen and motion enabled.",
   },
   phase2: { title: "Phase 2", working: "working..." },
+  subjects: { title: "Subjects", text: "Working on it" },
   parts: {
     lead: "The 11 objects of the kit box. Open a card to see what is inside.",
     sectionLabel: "Kit components",
@@ -484,6 +490,9 @@ export const ui = {
     contact: "Contact",
     credit: "Photos by the team.",
     top: "Back to top",
+    nameSep: " - ",
+    linkedin: "LinkedIn",
+    possessive: "'s ",
   },
 };
 

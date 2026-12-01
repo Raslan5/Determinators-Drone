@@ -1,13 +1,21 @@
 import { Rich } from "../lib/text.jsx";
-import { site, ui } from "../content.js";
+import { site, team, ui } from "../content.js";
 import { BrandMark } from "./Nav.jsx";
+import { safeHref } from "../lib/url.js";
 
-const safeUrl = (u) => (typeof u === "string" && u.startsWith("https://") ? u : null);
+const safeUrl = (u) => {
+  const r = safeHref(u);
+  return r?.external ? r.href : null;
+};
 
 export default function Footer() {
   const c = site.course;
   const courseUrl = safeUrl(c.url);
   const t = ui.footer;
+  const tt = ui.team;
+  const linkedins = team.members
+    .map((m) => ({ name: m.name, url: safeUrl(m.links?.linkedin) }))
+    .filter((m) => m.url);
   return (
     <footer className="footer surface-ink" data-surface="ink" data-wave>
       <div className="wrap">
@@ -39,9 +47,20 @@ export default function Footer() {
           </div>
           <div>
             <h2 className="footer__head">{t.contact}</h2>
-            <p>
-              <Rich text={site.contactEmail} />
-            </p>
+            {linkedins.length > 0 && (
+              <ul className="footer__links">
+                {linkedins.map((m) => (
+                  <li key={m.url} className="footer__link-item">
+                    {m.name}{t.nameSep}
+                    <a href={m.url} target="_blank" rel="noopener noreferrer">
+                      <span className="sr-only">{m.name}{t.possessive}</span>
+                      {t.linkedin}
+                      <span className="sr-only">{tt.newTab}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 

@@ -503,14 +503,6 @@ code {
   align-content: start;
 }
 
-.hero__title {
-  font-size: var(--t-hero);
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.022em;
-}
-
 .hero__intro {
   font-size: var(--t-lg);
   line-height: 1.5;
@@ -712,6 +704,26 @@ code {
 .spin {
   transform-box: fill-box;
   transform-origin: center;
+}
+
+.spin-cue {
+  pointer-events: none;
+}
+
+.spin-cue__arc,
+.spin-cue__head {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spin-cue__label {
+  fill: var(--fg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .kit--spooling .prop-disc {
@@ -1847,6 +1859,17 @@ code {
 .footer__muted {
   color: var(--muted);
   font-size: var(--t-sm);
+}
+
+.footer__links {
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-sm);
+}
+
+.footer__link-item + .footer__link-item {
+  margin-top: 6px;
 }
 
 .footer__line {
